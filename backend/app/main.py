@@ -26,6 +26,9 @@ from pydantic import BaseModel
 
 from inference.predict import LocalVoicePredictor
 from training.audio_preprocessing import AudioProcessingError, process_audio_file
+from dotenv import load_dotenv
+
+load_dotenv()
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
@@ -340,8 +343,8 @@ origins = [
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "http://127.0.0.1:5174",
-        "http://localhost:5174",
+        "http://127.0.0.1:5173",
+        "http://localhost:5173",
     ],
     allow_credentials=False,
     allow_methods=["*"],
