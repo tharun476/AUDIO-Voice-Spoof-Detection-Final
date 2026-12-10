@@ -388,7 +388,7 @@ class VoiceRiskEngine:
         distinct_groups = len(self._usable_groups)
         alert = risk_score >= self.policy.alert_threshold
         high = risk_score >= self.policy.high_risk_threshold
-        low = risk_score < self.policy.low_risk_threshold
+        low = median_current < self.policy.low_risk_threshold
         if new_group:
             self._consecutive_alert_groups = self._consecutive_alert_groups + 1 if alert else 0
             self._consecutive_high_groups = self._consecutive_high_groups + 1 if high else 0

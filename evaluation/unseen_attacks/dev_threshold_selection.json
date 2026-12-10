@@ -1,0 +1,11 @@
+{
+  "threshold": 0.17323733866214752,
+  "selection": {
+    "method": "maximum spoof F1; ties choose the higher threshold",
+    "source_manifest": "C:\\Users\\tharun.k\\Downloads\\final-audio-model-main\\final-audio-model-main\\data\\manifests\\asvspoof2019-la.csv",
+    "split": "dev",
+    "development_spoof_f1": 0.9999551509171638,
+    "development_precision": 0.9999103058570276,
+    "development_recall": 1.0
+  }
+}

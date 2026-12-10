@@ -1,0 +1,729 @@
+{
+  "report_version": 1,
+  "created_utc": "2026-12-09T04:26:54.474488+00:00",
+  "status": "completed",
+  "dataset": {
+    "source": "ASVspoof2019_LA",
+    "source_values": [
+      "ASVspoof2019_LA"
+    ],
+    "split": "eval",
+    "external_dataset": false,
+    "record_count": 100,
+    "audio_conditions": "Official ASVspoof 2019 Logical Access evaluation partition; conclusions are limited to this protocol and its conditions.",
+    "attack_types": [
+      "A07",
+      "A08",
+      "A09",
+      "A10",
+      "A11",
+      "A12",
+      "A13",
+      "A14",
+      "A15",
+      "A16",
+      "A17",
+      "A18",
+      "A19"
+    ]
+  },
+  "checkpoint": {
+    "path": "C:\\Users\\tharun.k\\Downloads\\final-audio-model-main\\final-audio-model-main\\checkpoints\\best.pt",
+    "epoch": 2,
+    "selection_metric": "development macro F1; tie-break by lower development loss",
+    "threshold": 0.17323733866214752,
+    "threshold_selection": {
+      "method": "maximum spoof F1; ties choose the higher threshold",
+      "source_manifest": "C:\\Users\\tharun.k\\Downloads\\final-audio-model-main\\final-audio-model-main\\data\\manifests\\asvspoof2019-la.csv",
+      "split": "dev",
+      "development_spoof_f1": 0.9999551509171638,
+      "development_precision": 0.9999103058570276,
+      "development_recall": 1.0
+    },
+    "score_convention": "CNN spoof score is softmax(mean of per-window raw logits)[class index 1]; predict spoof when score >= threshold.",
+    "evaluation_used_for_selection": false
+  },
+  "metrics": {
+    "threshold": 0.17323733866214752,
+    "confusion_matrix": [
+      [
+        50,
+        0
+      ],
+      [
+        14,
+        36
+      ]
+    ],
+    "precision": 1.0,
+    "recall": 0.72,
+    "f1": 0.8372093023255813,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.28,
+    "roc_auc": 0.9443999999999999,
+    "equal_error_rate": 0.12,
+    "support": 100,
+    "bona_fide_support": 50,
+    "spoof_support": 50
+  },
+  "metrics_by_attack_type": {
+    "A07": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 5,
+      "bona_fide_support": 0,
+      "spoof_support": 5
+    },
+    "A08": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 3,
+      "bona_fide_support": 0,
+      "spoof_support": 3
+    },
+    "A09": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          5
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 5,
+      "bona_fide_support": 0,
+      "spoof_support": 5
+    },
+    "A10": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 5,
+      "bona_fide_support": 0,
+      "spoof_support": 5
+    },
+    "A11": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 3,
+      "bona_fide_support": 0,
+      "spoof_support": 3
+    },
+    "A12": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 2,
+      "bona_fide_support": 0,
+      "spoof_support": 2
+    },
+    "A13": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 2,
+      "bona_fide_support": 0,
+      "spoof_support": 2
+    },
+    "A14": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 6,
+      "bona_fide_support": 0,
+      "spoof_support": 6
+    },
+    "A15": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          6
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 6,
+      "bona_fide_support": 0,
+      "spoof_support": 6
+    },
+    "A16": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 3,
+      "bona_fide_support": 0,
+      "spoof_support": 3
+    },
+    "A17": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 1.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 5,
+      "bona_fide_support": 0,
+      "spoof_support": 5
+    },
+    "A18": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 1,
+      "bona_fide_support": 0,
+      "spoof_support": 1
+    },
+    "A19": {
+      "threshold": 0.17323733866214752,
+      "confusion_matrix": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          4
+        ]
+      ],
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": null,
+      "equal_error_rate": null,
+      "support": 4,
+      "bona_fide_support": 0,
+      "spoof_support": 4
+    }
+  },
+  "simple_non_neural_baseline": {
+    "name": "mean absolute waveform amplitude",
+    "score_convention": "higher mean absolute amplitude indicates spoof",
+    "threshold": 0.013101811520755291,
+    "threshold_selection": {
+      "method": "maximum spoof F1 on development; ties choose higher threshold",
+      "development_spoof_f1": 0.9459482392872296,
+      "development_precision": 0.8974400257607471,
+      "development_recall": 1.0
+    },
+    "metrics": {
+      "threshold": 0.013101811520755291,
+      "confusion_matrix": [
+        [
+          0,
+          50
+        ],
+        [
+          0,
+          50
+        ]
+      ],
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "false_positive_rate": 1.0,
+      "false_negative_rate": 0.0,
+      "roc_auc": 0.5988,
+      "equal_error_rate": 0.45999999999999996,
+      "support": 100,
+      "bona_fide_support": 50,
+      "spoof_support": 50
+    },
+    "metrics_by_attack_type": {
+      "A07": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 5,
+        "bona_fide_support": 0,
+        "spoof_support": 5
+      },
+      "A08": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 3,
+        "bona_fide_support": 0,
+        "spoof_support": 3
+      },
+      "A09": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 5,
+        "bona_fide_support": 0,
+        "spoof_support": 5
+      },
+      "A10": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 5,
+        "bona_fide_support": 0,
+        "spoof_support": 5
+      },
+      "A11": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 3,
+        "bona_fide_support": 0,
+        "spoof_support": 3
+      },
+      "A12": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 2,
+        "bona_fide_support": 0,
+        "spoof_support": 2
+      },
+      "A13": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            2
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 2,
+        "bona_fide_support": 0,
+        "spoof_support": 2
+      },
+      "A14": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 6,
+        "bona_fide_support": 0,
+        "spoof_support": 6
+      },
+      "A15": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            6
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 6,
+        "bona_fide_support": 0,
+        "spoof_support": 6
+      },
+      "A16": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 3,
+        "bona_fide_support": 0,
+        "spoof_support": 3
+      },
+      "A17": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            5
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 5,
+        "bona_fide_support": 0,
+        "spoof_support": 5
+      },
+      "A18": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 1,
+        "bona_fide_support": 0,
+        "spoof_support": 1
+      },
+      "A19": {
+        "threshold": 0.013101811520755291,
+        "confusion_matrix": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            4
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.0,
+        "roc_auc": null,
+        "equal_error_rate": null,
+        "support": 4,
+        "bona_fide_support": 0,
+        "spoof_support": 4
+      }
+    },
+    "caveat": "Sanity-check comparator only; not a validated anti-spoofing detector."
+  },
+  "latency": {
+    "model_forward_ms_per_window_mean": 2.1340562906634704,
+    "model_forward_ms_per_window_median": 1.6340624999126399,
+    "model_forward_ms_per_window_p95": 2.960490000077698,
+    "scope": "CUDA-synchronized model scoring time including tensor transfer and forward passes; excludes decode/resample/LFCC extraction, audio buffering, and network transport.",
+    "offline_evaluation_wall_seconds_including_preprocessing": 3.2219229000002088,
+    "audio_buffering_latency": "not measured in offline file evaluation"
+  },
+  "definitions": {
+    "positive_class": "spoof (label 1)",
+    "confusion_matrix": "rows=true [bona_fide, spoof], columns=predicted [bona_fide, spoof]",
+    "fpr": "FP / (FP + TN)",
+    "fnr": "FN / (FN + TP)",
+    "roc_auc": "trapezoidal ROC area from continuous spoof scores; null if either class is absent",
+    "eer": "linearly interpolated ROC operating point where FPR equals FNR (1-TPR); mean of interpolated rates; null if either class is absent"
+  },
+  "artifacts": {
+    "predictions_csv": "evaluation\\quick_test\\predictions.csv",
+    "roc_svg": "evaluation\\quick_test\\roc.svg",
+    "confusion_matrix_svg": "evaluation\\quick_test\\confusion_matrix.svg",
+    "baseline_confusion_matrix_svg": "evaluation\\quick_test\\baseline_confusion_matrix.svg"
+  },
+  "generalization_statement": "ASVspoof 2019 LA evaluation result only; no broader generalization claim is made."
+}

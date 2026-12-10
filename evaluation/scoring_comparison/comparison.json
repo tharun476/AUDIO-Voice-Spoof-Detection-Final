@@ -1,0 +1,75 @@
+{
+  "checkpoint": "C:\\Users\\tharun.k\\Downloads\\final-audio-model-main\\final-audio-model-main\\checkpoints\\best.pt",
+  "device": "cpu",
+  "development_records": 1000,
+  "development_limit_per_class": 500,
+  "evaluation_records": 100,
+  "evaluation_source": "quick_eval held-out manifest",
+  "threshold_selection": "F1 selected on development data only",
+  "methods": {
+    "original_mean_logits": {
+      "description": "Mean raw window logits, then softmax.",
+      "threshold": 0.8123041987419128,
+      "development_selection": {
+        "development_spoof_f1": 1.0,
+        "development_precision": 1.0,
+        "development_recall": 1.0
+      },
+      "evaluation_metrics": {
+        "threshold": 0.8123041987419128,
+        "confusion_matrix": [
+          [
+            50,
+            0
+          ],
+          [
+            23,
+            27
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 0.54,
+        "f1": 0.7012987012987013,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.46,
+        "roc_auc": 0.9444000000000001,
+        "equal_error_rate": 0.14,
+        "support": 100,
+        "bona_fide_support": 50,
+        "spoof_support": 50
+      }
+    },
+    "live_max_three_consecutive": {
+      "description": "Maximum mean of three consecutive window spoof probabilities.",
+      "threshold": 0.7394276261329651,
+      "development_selection": {
+        "development_spoof_f1": 1.0,
+        "development_precision": 1.0,
+        "development_recall": 1.0
+      },
+      "evaluation_metrics": {
+        "threshold": 0.7394276261329651,
+        "confusion_matrix": [
+          [
+            50,
+            0
+          ],
+          [
+            21,
+            29
+          ]
+        ],
+        "precision": 1.0,
+        "recall": 0.58,
+        "f1": 0.7341772151898733,
+        "false_positive_rate": 0.0,
+        "false_negative_rate": 0.42,
+        "roc_auc": 0.9331999999999999,
+        "equal_error_rate": 0.14,
+        "support": 100,
+        "bona_fide_support": 50,
+        "spoof_support": 50
+      }
+    }
+  }
+}

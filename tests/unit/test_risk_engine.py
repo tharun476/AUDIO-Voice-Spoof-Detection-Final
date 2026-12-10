@@ -59,19 +59,22 @@ def test_insufficient_evidence_until_temporally_distinct_predictions() -> None:
     assert first.alert_level == "insufficient_evidence"
     assert second.alert_level == "insufficient_evidence"
     assert "not_enough_temporally_distinct_windows" in second.reason_codes
-    third = engine.update(prediction(0.99, 2.1))
+    second_group = engine.update(prediction(0.99, 4.2))
+    third = engine.update(prediction(0.99, 6.3))
     assert third.alert_level == "high"
 
 
 def test_overlapping_noisy_input_is_robust_and_not_independent_evidence() -> None:
-    engine = VoiceRiskEngine(policy(minimum_usable_windows=2))
+    engine = VoiceRiskEngine(
+        policy(minimum_usable_windows=2, smoothing_method="median_only")
+)
     scores = (0.70, 0.95, 0.71, 0.68)
     events = [engine.update(prediction(score, index * 0.5)) for index, score in enumerate(scores)]
     assert all(event.usable_prediction_count == 1 for event in events)
     assert all(event.alert_level == "insufficient_evidence" for event in events)
     later = engine.update(prediction(0.72, 2.1))
     assert later.usable_prediction_count == 2
-    assert later.risk_score == pytest.approx(0.71)
+    assert later.risk_score == pytest.approx(0.7125)
 
 
 def test_alert_persistence_cooldown_and_repeat_notifications() -> None:

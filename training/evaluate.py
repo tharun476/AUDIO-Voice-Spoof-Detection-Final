@@ -1,3 +1,4 @@
+
 """Evaluate the selected model once on a held-out, labeled split.
 
 A threshold is either supplied explicitly or selected by F1 on development
@@ -171,7 +172,7 @@ def _infer_scores(
 
 
 def _mean_absolute_amplitude(records: list[Recording], preprocessing) -> list[float]:
-    """Minimal non-neural comparator; higher mean |waveform| means spoof score."""
+    """Minimal non-neural comparator; higher mean |waveform| means spoof."""
     values: list[float] = []
     for record in records:
         windows, _ = process_audio_file(record.file_path, preprocessing)
@@ -219,6 +220,7 @@ def evaluate(
     device_name: str = "auto",
     window_batch_size: int = 16,
     external_dataset: bool = False,
+    friend_test: bool = False,
 ) -> dict[str, Any]:
     """Evaluate a project best checkpoint; dev is used only for threshold selection."""
     if evaluation_split.casefold() in {"train", "dev", "development"}:
@@ -229,6 +231,9 @@ def evaluate(
         raise ValueError(
             "--dev-manifest is required to select the CNN threshold and independently calibrate the baseline"
         )
+    if external_dataset and friend_test:
+        raise ValueError("Choose either --friend-test or --external-dataset, not both")
+
     device = _resolve_device(device_name)
     checkpoint_path = checkpoint_path.resolve()
     evaluation_manifest = evaluation_manifest.resolve()
@@ -275,19 +280,27 @@ def evaluate(
         baseline_dev_cache = (dev_records, _mean_absolute_amplitude(dev_records, preprocessing))
 
     records = _read_evaluation_records(evaluation_manifest, evaluation_split)
-    expected_source = "WaveFake" if external_dataset else "ASVspoof2019_LA"
     record_sources = {record.source for record in records}
-    if external_dataset:
+
+    if friend_test:
+        expected_source = "Friend_Test"
+        if record_sources != {"Friend_Test"}:
+            raise ValueError("Friend Test evaluation expects only Friend_Test records")
+    elif external_dataset:
+        expected_source = "WaveFake"
         if "WaveFake" not in record_sources or any(
             record.source != "WaveFake" and record.label != 0 for record in records
         ):
             raise ValueError(
                 "External evaluation must include WaveFake spoof rows; any non-WaveFake paired reference rows must be bona fide"
             )
-    elif record_sources != {"ASVspoof2019_LA"}:
-        raise ValueError("Primary evaluation expects only ASVspoof2019_LA records")
+    else:
+        expected_source = "ASVspoof2019_LA"
+        if record_sources != {"ASVspoof2019_LA"}:
+            raise ValueError("Primary evaluation expects only ASVspoof2019_LA records")
+
     if {record.label for record in records} != {0, 1}:
-        raise ValueError("This evaluation requires both classes; generated-only WaveFake cannot yield binary metrics without bona-fide references")
+        raise ValueError("This evaluation requires both classes; binary metrics require bona-fide and spoof records")
 
     wall_start = time.perf_counter()
     predictions = _infer_scores(model, records, preprocessing, device, window_batch_size, "Evaluation")
@@ -308,12 +321,31 @@ def evaluate(
     baseline_metrics = compute_binary_metrics(labels, baseline_scores, baseline_threshold)
 
     _write_predictions(output_dir / "predictions.csv", predictions, float(threshold))
-    if external_dataset:
+
+    if friend_test:
+        audio_caveat = (
+            "Friend-provided external evaluation audio converted to 16 kHz mono PCM WAV. "
+            "This is a small user-supplied test collection and does not establish "
+            "generalization to all unseen voice generators."
+        )
+        roc_title = "Friend Test external evaluation ROC"
+        generalization_statement = (
+            "Friend Test result only; no broad unseen-generator generalization claim is made."
+        )
+    elif external_dataset:
         audio_caveat = (
             "WaveFake is an external generated-audio collection (16-bit PCM WAV, source corpora include English LJSpeech and Japanese JSUT; original record does not redistribute reference corpora). Conditions differ from ASVspoof LA's VCTK-derived challenge data. This run requires labeled bona-fide reference records in the supplied external evaluation manifest."
         )
+        roc_title = "WaveFake external evaluation ROC"
+        generalization_statement = (
+            "External WaveFake result only; no unseen-generator generalization claim is made."
+        )
     else:
         audio_caveat = "Official ASVspoof 2019 Logical Access evaluation partition; conclusions are limited to this protocol and its conditions."
+        roc_title = "ASVspoof 2019 LA evaluation ROC"
+        generalization_statement = (
+            "ASVspoof 2019 LA evaluation result only; no broader generalization claim is made."
+        )
 
     save_roc_svg(
         str(output_dir / "roc.svg"),
@@ -321,7 +353,7 @@ def evaluate(
             "LFCC CNN": (labels, scores),
             "Mean absolute amplitude": (labels, baseline_scores),
         },
-        title="WaveFake external evaluation ROC" if external_dataset else "ASVspoof 2019 LA evaluation ROC",
+        title=roc_title,
     )
     save_confusion_svg(str(output_dir / "confusion_matrix.svg"), cnn_metrics.confusion_matrix, "LFCC CNN confusion matrix")
     save_confusion_svg(str(output_dir / "baseline_confusion_matrix.svg"), baseline_metrics.confusion_matrix, "Amplitude baseline confusion matrix")
@@ -335,7 +367,7 @@ def evaluate(
             "source": expected_source,
             "source_values": sorted(record_sources),
             "split": evaluation_split,
-            "external_dataset": external_dataset,
+            "external_dataset": external_dataset or friend_test,
             "record_count": len(records),
             "audio_conditions": audio_caveat,
             "attack_types": sorted({record.attack_type for record in records if record.attack_type}),
@@ -385,11 +417,7 @@ def evaluate(
             "confusion_matrix_svg": str(output_dir / "confusion_matrix.svg"),
             "baseline_confusion_matrix_svg": str(output_dir / "baseline_confusion_matrix.svg"),
         },
-        "generalization_statement": (
-            "External WaveFake result only; no unseen-generator generalization claim is made."
-            if external_dataset
-            else "ASVspoof 2019 LA evaluation result only; no broader generalization claim is made."
-        ),
+        "generalization_statement": generalization_statement,
     }
     (output_dir / "metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"Threshold (dev-selected): {threshold:.6f}", flush=True)
@@ -410,6 +438,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--device", default="auto")
     parser.add_argument("--window-batch-size", type=int, default=16)
     parser.add_argument("--external-dataset", action="store_true", help="Mark WaveFake external evaluation")
+    parser.add_argument("--friend-test", action="store_true", help="Evaluate the Friend_Test manifest")
     return parser.parse_args()
 
 
@@ -427,6 +456,7 @@ def main() -> int:
             device_name=args.device,
             window_batch_size=args.window_batch_size,
             external_dataset=args.external_dataset,
+            friend_test=args.friend_test,
         )
     except (OSError, ValueError, TypeError, RuntimeError, KeyError) as exc:
         print(f"ERROR: evaluation stopped: {type(exc).__name__}: {exc}", file=sys.stderr)

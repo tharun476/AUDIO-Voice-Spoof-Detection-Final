@@ -1,3 +1,4 @@
+
 """A.U.D.I.O local FastAPI inference service."""
 from __future__ import annotations
 
@@ -23,10 +24,13 @@ from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from groq import Groq
 from pydantic import BaseModel
+from dotenv import load_dotenv
 
 from inference.predict import LocalVoicePredictor
-from training.audio_preprocessing import AudioProcessingError, process_audio_file
-from dotenv import load_dotenv
+from training.audio_preprocessing import (
+    AudioProcessingError,
+    process_audio_file,
+)
 
 load_dotenv()
 
@@ -35,7 +39,10 @@ MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
 HISTORY_DB = ROOT / "data" / "analysis_history.sqlite3"
 
-FORMATS = {".m4a", ".wav", ".wave", ".flac", ".mp3", ".ogg", ".aiff", ".aif"}
+FORMATS = {
+    ".m4a", ".wav", ".wave", ".flac",
+    ".mp3", ".ogg", ".aiff", ".aif"
+}
 
 ALLOWED_CONTAINERS = {
     ".m4a": {"mov", "mp4", "m4a", "3gp", "3g2", "mj2"},
@@ -49,14 +56,38 @@ ALLOWED_CONTAINERS = {
 }
 
 MIME_BY_SUFFIX = {
-    ".m4a": {"audio/mp4", "audio/x-m4a", "audio/m4a", "application/octet-stream"},
-    ".wav": {"audio/wav", "audio/x-wav", "audio/wave", "application/octet-stream"},
-    ".wave": {"audio/wav", "audio/x-wav", "audio/wave", "application/octet-stream"},
-    ".flac": {"audio/flac", "audio/x-flac", "application/octet-stream"},
-    ".mp3": {"audio/mpeg", "audio/mp3", "application/octet-stream"},
-    ".ogg": {"audio/ogg", "application/ogg", "application/octet-stream"},
-    ".aiff": {"audio/aiff", "audio/x-aiff", "application/octet-stream"},
-    ".aif": {"audio/aiff", "audio/x-aiff", "application/octet-stream"},
+    ".m4a": {
+        "audio/mp4", "audio/x-m4a", "audio/m4a",
+        "application/octet-stream"
+    },
+    ".wav": {
+        "audio/wav", "audio/x-wav", "audio/wave",
+        "application/octet-stream"
+    },
+    ".wave": {
+        "audio/wav", "audio/x-wav", "audio/wave",
+        "application/octet-stream"
+    },
+    ".flac": {
+        "audio/flac", "audio/x-flac",
+        "application/octet-stream"
+    },
+    ".mp3": {
+        "audio/mpeg", "audio/mp3",
+        "application/octet-stream"
+    },
+    ".ogg": {
+        "audio/ogg", "application/ogg",
+        "application/octet-stream"
+    },
+    ".aiff": {
+        "audio/aiff", "audio/x-aiff",
+        "application/octet-stream"
+    },
+    ".aif": {
+        "audio/aiff", "audio/x-aiff",
+        "application/octet-stream"
+    },
 }
 
 
@@ -132,15 +163,29 @@ def get_history() -> list[dict[str, Any]]:
             ORDER BY created_at DESC
         """).fetchall()
 
-        return [dict(row) for row in rows]
+        items = []
 
+        for row in rows:
+            item = dict(row)
+
+            if item["classification"] == "spoof":
+                item["risk_level"] = "RISK DETECTED"
+            elif item["classification"] == "bona_fide":
+                item["risk_level"] = "NO RISK"
+            else:
+                item["risk_level"] = "unavailable"
+
+            items.append(item)
+
+        return items
 
 # ---------------- MODEL SETUP ----------------
 
 def _checkpoint_path() -> Path:
     configured = os.getenv("SONARA_CHECKPOINT_PATH")
+
     return Path(configured).expanduser() if configured else (
-        ROOT / "checkpoints" / "user_audio_human_plus_ai" / "best.pt"
+        ROOT / "checkpoints" / "best.pt"
     )
 
 
@@ -156,8 +201,10 @@ async def lifespan(app: FastAPI):
 
     try:
         app.state.predictor = LocalVoicePredictor(
-            checkpoint, os.getenv("SONARA_DEVICE", "auto")
+            checkpoint,
+            os.getenv("SONARA_DEVICE", "auto")
         )
+
         app.state.checkpoint_sha256 = hashlib.sha256(
             checkpoint.read_bytes()
         ).hexdigest()
@@ -185,7 +232,6 @@ class ChatRequest(BaseModel):
 
 
 # ---------------- AI ASSISTANT ----------------
-
 
 @app.post("/api/v1/chat")
 def chat(request: ChatRequest) -> dict[str, str]:
@@ -248,7 +294,10 @@ YOUR BEHAVIOUR:
             messages.append({
                 "role": "system",
                 "content": "Latest project analysis context: "
-                + json.dumps(request.context, ensure_ascii=False)
+                + json.dumps(
+                    request.context,
+                    ensure_ascii=False
+                )
             })
 
         messages.append({
@@ -270,72 +319,22 @@ YOUR BEHAVIOUR:
 
     except Exception as exc:
         print("GROQ CHAT ERROR:", repr(exc))
+
         raise HTTPException(
             status_code=502,
             detail=f"AI assistant request failed ({type(exc).__name__})."
         ) from exc
 
 
-    if not request.message.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Message cannot be empty."
-        )
-
-    try:
-        client = Groq(api_key=api_key)
-
-        messages = [
-            {
-                "role": "system",
-                "content": (
-                    "You are the AI assistant for A.U.D.I.O, "
-                    "an AI voice spoof detection system. "
-                    "Answer questions clearly and accurately. "
-                    "Never invent audio analysis results."
-                )
-            }
-        ]
-
-        if request.context:
-            messages.append({
-                "role": "system",
-                "content": "Project context: " + json.dumps(
-                    request.context,
-                    ensure_ascii=False
-                )
-            })
-
-        messages.append({
-            "role": "user",
-            "content": request.message
-        })
-
-        completion = client.chat.completions.create(
-            model="openai/gpt-oss-20b",
-            messages=messages
-        )
-
-        return {
-            "answer": completion.choices[0].message.content
-            or "I couldn't generate a response."
-        }
-
-    except Exception as exc:
-        print("GROQ CHAT ERROR:", repr(exc))
-        raise HTTPException(
-            status_code=502,
-            detail=f"AI assistant request failed ({type(exc).__name__})."
-        ) from exc
-
+# ---------------- CORS ----------------
 
 origins = [
     item.strip()
     for item in os.getenv(
         "SONARA_CORS_ORIGINS",
-       "http://localhost:5173,http://127.0.0.1:5173,"
-"http://localhost:5174,http://127.0.0.1:5174,"
-"http://localhost:5175,http://127.0.0.1:5175"
+        "http://localhost:5173,http://127.0.0.1:5173,"
+        "http://localhost:5174,http://127.0.0.1:5174,"
+        "http://localhost:5175,http://127.0.0.1:5175"
     ).split(",")
     if item.strip()
 ]
@@ -344,13 +343,17 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://127.0.0.1:5173",
+        "http://127.0.0.1:5174",
         "http://localhost:5173",
+        "https://audio-voice-spoof-detection-final.vercel.app",
     ],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
+
+# ---------------- HEALTH API ----------------
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
@@ -379,6 +382,7 @@ def health() -> dict[str, Any]:
 def analysis_history() -> dict[str, Any]:
     try:
         return {"items": get_history()}
+
     except sqlite3.Error as exc:
         raise HTTPException(
             status_code=500,
@@ -388,7 +392,10 @@ def analysis_history() -> dict[str, Any]:
 
 # ---------------- AUDIO INFERENCE ----------------
 
-def _run_process(command: list[str]) -> subprocess.CompletedProcess[str]:
+def _run_process(
+    command: list[str]
+) -> subprocess.CompletedProcess[str]:
+
     try:
         result = subprocess.run(
             command,
@@ -397,6 +404,7 @@ def _run_process(command: list[str]) -> subprocess.CompletedProcess[str]:
             timeout=90,
             check=False,
         )
+
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ValueError(
             "Audio decoding failed. Ensure FFmpeg is installed "
@@ -404,7 +412,9 @@ def _run_process(command: list[str]) -> subprocess.CompletedProcess[str]:
         ) from exc
 
     if result.returncode:
-        raise ValueError("Audio is corrupted or uses an unsupported codec.")
+        raise ValueError(
+            "Audio is corrupted or uses an unsupported codec."
+        )
 
     return result
 
@@ -430,18 +440,22 @@ def _analyze_bytes(
     )
 
     if mime not in MIME_BY_SUFFIX[suffix]:
-        raise ValueError("File extension and audio MIME type do not match.")
+        raise ValueError(
+            "File extension and audio MIME type do not match."
+        )
 
     if not data:
         raise ValueError("Audio file is empty.")
 
-    with tempfile.TemporaryDirectory(prefix="sonara-") as directory:
+    with tempfile.TemporaryDirectory(
+        prefix="sonara-"
+    ) as directory:
+
         source = Path(directory) / f"original{suffix}"
         converted = Path(directory) / "prepared.wav"
 
         source.write_bytes(data)
 
-        # SoundFile-supported formats do not need FFmpeg.
         soundfile_formats = {
             ".wav": "WAV",
             ".wave": "WAV",
@@ -472,18 +486,27 @@ def _analyze_bytes(
 
             if duration <= 0 or duration > 60 * 60:
                 raise ValueError(
-                    "Audio duration must be greater than zero and no more than one hour."
+                    "Audio duration must be greater than zero "
+                    "and no more than one hour."
                 )
 
             if sample_rate <= 0 or channels <= 0:
-                raise ValueError("Invalid audio stream information.")
+                raise ValueError(
+                    "Invalid audio stream information."
+                )
 
             audio_to_process = source
 
         else:
-            # MP3 and M4A still use FFmpeg.
-            ffmpeg = os.getenv("FFMPEG_BINARY") or shutil.which("ffmpeg")
-            ffprobe = os.getenv("FFPROBE_BINARY") or shutil.which("ffprobe")
+            ffmpeg = (
+                os.getenv("FFMPEG_BINARY")
+                or shutil.which("ffmpeg")
+            )
+
+            ffprobe = (
+                os.getenv("FFPROBE_BINARY")
+                or shutil.which("ffprobe")
+            )
 
             if not ffmpeg or not ffprobe:
                 raise ValueError(
@@ -502,15 +525,25 @@ def _analyze_bytes(
 
             try:
                 metadata = json.loads(probe.stdout)
-                fmt = set(metadata["format"]["format_name"].split(","))
+
+                fmt = set(
+                    metadata["format"]["format_name"].split(",")
+                )
+
                 stream = metadata["streams"][0]
 
-                duration = float(metadata["format"]["duration"])
+                duration = float(
+                    metadata["format"]["duration"]
+                )
+
                 sample_rate = int(stream["sample_rate"])
                 channels = int(stream["channels"])
 
             except (
-                ValueError, KeyError, IndexError, TypeError,
+                ValueError,
+                KeyError,
+                IndexError,
+                TypeError,
                 json.JSONDecodeError
             ) as exc:
                 raise ValueError(
@@ -524,7 +557,8 @@ def _analyze_bytes(
 
             if duration <= 0 or duration > 60 * 60:
                 raise ValueError(
-                    "Audio duration must be greater than zero and no more than one hour."
+                    "Audio duration must be greater than zero "
+                    "and no more than one hour."
                 )
 
             _run_process([
@@ -544,50 +578,75 @@ def _analyze_bytes(
 
         predictor = app.state.predictor
 
+        if predictor is None:
+            raise ValueError("Inference model is not loaded.")
+
         windows, _ = process_audio_file(
-            audio_to_process, predictor.preprocessing
+            audio_to_process,
+            predictor.preprocessing
         )
+
+        if len(windows) == 0:
+            raise ValueError(
+                "No usable audio windows were produced."
+            )
 
         predictions = [
             predictor.predict_window(window)
             for window in windows
         ]
 
-        mean_logits = np.mean(
-            np.asarray(
-                [item["logits"] for item in predictions],
-                dtype=np.float32,
-            ),
-            axis=0,
+        window_spoof_scores = np.asarray(
+            [
+                float(item["spoof_score"])
+                for item in predictions
+            ],
+            dtype=np.float32,
         )
 
-        recording_scores = torch.softmax(
-            torch.from_numpy(mean_logits), dim=0
-        ).tolist()
-
-        bona_fide, spoof = (
-            float(score) for score in recording_scores
-        )
-
-        if abs(bona_fide - spoof) < 1e-12:
-            classification = "UNKNOWN"
-        else:
-            classification = (
-                "BONA_FIDE" if bona_fide > spoof else "SPOOF"
+        if len(window_spoof_scores) >= 3:
+            consecutive_scores = np.convolve(
+                window_spoof_scores,
+                np.ones(3, dtype=np.float32) / 3.0,
+                mode="valid",
             )
+
+            spoof = float(np.max(consecutive_scores))
+
+        else:
+            spoof = float(np.mean(window_spoof_scores))
+
+        # Keep the model score inside the valid range.
+        spoof = float(np.clip(spoof, 0.0, 1.0))
+        bona_fide = 1.0 - spoof
+
+        # Binary classification:
+        # SPOOF = AI-generated / spoof prediction
+        # BONA_FIDE = human / genuine prediction
+        if spoof >= 0.5:
+            classification = "SPOOF"
+        else:
+            classification = "BONA_FIDE"
 
         request_id = str(uuid.uuid4())
 
         provenance = {
             "model_name": "LFCCCNNDetector",
-            "model_version": f"checkpoint-epoch-{predictor.checkpoint_epoch}",
+            "model_version": (
+                f"checkpoint-epoch-{predictor.checkpoint_epoch}"
+            ),
             "checkpoint_sha256": app.state.checkpoint_sha256,
             "inference_id": request_id,
             "generated_at": datetime.now(timezone.utc).isoformat(),
             "source": "local_fastapi_checkpoint",
             "device": str(predictor.device),
-            "class_mapping": {"bona_fide": 0, "spoof": 1},
-            "score_aggregation": "softmax_mean_window_logits",
+            "class_mapping": {
+                "bona_fide": 0,
+                "spoof": 1
+            },
+            "score_aggregation": (
+                "max_three_consecutive_window_mean"
+            ),
             "evaluation_status": "independent_test_pending",
         }
 
@@ -600,7 +659,8 @@ def _analyze_bytes(
             "model_status": "available",
             "model_version": provenance["model_version"],
             "processing_time_ms": sum(
-                x["inference_latency_ms"] for x in predictions
+                x["inference_latency_ms"]
+                for x in predictions
             ),
             "audio_metadata": {
                 "filename": Path(filename).name,
@@ -646,13 +706,20 @@ def _analyze_bytes(
         }
 
 
+# ---------------- ANALYZE API ----------------
+
 @app.post("/api/analyze")
-def analyze(file: UploadFile = File(...)) -> dict[str, Any]:
+def analyze(
+    file: UploadFile = File(...)
+) -> dict[str, Any]:
 
     if app.state.predictor is None:
         raise HTTPException(
             status_code=503,
-            detail="Inference model is unavailable. Check /api/health for model status.",
+            detail=(
+                "Inference model is unavailable. "
+                "Check /api/health for model status."
+            ),
         )
 
     chunks: list[bytes] = []
@@ -685,7 +752,6 @@ def analyze(file: UploadFile = File(...)) -> dict[str, Any]:
             (time.perf_counter() - start) * 1000,
         )
 
-        # Save the successful result to history.
         save_analysis(result)
 
         return result
@@ -696,7 +762,10 @@ def analyze(file: UploadFile = File(...)) -> dict[str, Any]:
             detail=str(exc),
         ) from exc
 
-    except (AudioProcessingError, sf.SoundFileRuntimeError) as exc:
+    except (
+        AudioProcessingError,
+        sf.SoundFileRuntimeError
+    ) as exc:
         raise HTTPException(
             status_code=422,
             detail=(
@@ -706,6 +775,8 @@ def analyze(file: UploadFile = File(...)) -> dict[str, Any]:
         ) from exc
 
     except Exception as exc:
+        print("AUDIO INFERENCE ERROR:", repr(exc))
+
         raise HTTPException(
             status_code=500,
             detail=f"Inference failed ({type(exc).__name__}).",

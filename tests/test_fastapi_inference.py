@@ -125,16 +125,28 @@ def test_real_inference_for_wav_and_m4a(client, tmp_path: Path, format_name: str
     assert 0 <= body["spoof_score"] <= 1
     assert body["detection"]["status"] == "AVAILABLE"
     assert body["provenance"]["class_mapping"] == {"bona_fide": 0, "spoof": 1}
-    assert body["provenance"]["score_aggregation"] == "softmax_mean_window_logits"
+    assert body["provenance"]["score_aggregation"] == "max_three_consecutive_window_mean"
     assert body["provenance"]["inference_id"] == body["request_id"]
     window_predictions = body["window_predictions"]
     assert window_predictions
     assert [item["window_index"] for item in window_predictions] == list(range(len(window_predictions)))
     assert all(len(item["logits"]) == 2 for item in window_predictions)
-    expected_scores = torch.softmax(torch.tensor([item["logits"] for item in window_predictions]).mean(dim=0), dim=0)
-    assert body["bona_fide_score"] == pytest.approx(expected_scores[0].item(), abs=1e-7)
-    assert body["spoof_score"] == pytest.approx(expected_scores[1].item(), abs=1e-7)
-    expected_class = ("BONA_FIDE", "SPOOF")[int(expected_scores.argmax().item())]
+    window_spoof_scores = [
+        torch.softmax(torch.tensor(item["logits"]), dim=0)[1].item()
+        for item in window_predictions
+    ]
+    if len(window_spoof_scores) >= 3:
+        expected_spoof = max(
+            sum(window_spoof_scores[i:i + 3]) / 3
+            for i in range(len(window_spoof_scores) - 2)
+        )
+    else:
+        expected_spoof = sum(window_spoof_scores) / len(window_spoof_scores)
+
+    expected_bona_fide = 1.0 - expected_spoof
+    assert body["bona_fide_score"] == pytest.approx(expected_bona_fide, abs=1e-7)
+    assert body["spoof_score"] == pytest.approx(expected_spoof, abs=1e-7)
+    expected_class = "BONA_FIDE" if expected_bona_fide > expected_spoof else "SPOOF" if expected_spoof > expected_bona_fide else "UNKNOWN"
     assert body["classification"] == expected_class
     assert all(item["predicted_class"] == ("BONA_FIDE" if item["logits"][0] > item["logits"][1] else "SPOOF" if item["logits"][1] > item["logits"][0] else "UNKNOWN") for item in window_predictions)
     assert body["audio_metadata"]["duration_seconds"] == pytest.approx(2, abs=0.03)
