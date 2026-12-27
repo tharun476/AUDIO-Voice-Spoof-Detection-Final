@@ -102,3 +102,221 @@ body::before { background:radial-gradient(ellipse at 28% 24%,rgba(155,93,229,.09
 .detection-spin { animation: spinner 1s linear infinite; }
 @media (max-width: 760px) { .detection-grid { grid-template-columns: 1fr; }.detection-header { align-items: flex-start; flex-direction: column; }.model-connection { max-width: 100%; }.detection-score { min-height: 92px; } }
 @media (max-width: 440px) { .detection-panel { padding: 15px; }.detection-score-grid { gap: 6px; }.detection-score { padding: 10px 8px; }.detection-score span { font-size: 8px; }.detection-score strong { font-size: 19px; }.detection-header h1 { font-size: 26px; }.diagnostic-grid { grid-template-columns: minmax(105px,.7fr) minmax(0,1.3fr); gap: 8px; } }
+
+
+/* ==========================================
+   A.U.D.I.O — SOFT PASTEL LIGHT THEME
+   ========================================== */
+
+/* Main page background */
+:root[data-theme='light'] body {
+  background: linear-gradient(
+    135deg,
+    #fff1f5 0%,
+    #f5edff 45%,
+    #e8f5ff 100%
+  ) !important;
+}
+
+/* Soft pastel ambient lighting */
+:root[data-theme='light'] body::before {
+  background:
+    radial-gradient(
+      ellipse at 15% 20%,
+      rgba(244, 180, 210, 0.28),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 85% 25%,
+      rgba(196, 181, 253, 0.30),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 55% 90%,
+      rgba(186, 230, 253, 0.30),
+      transparent 40%
+    ) !important;
+}
+
+/* Sidebar */
+:root[data-theme='light'] .sidebar {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-right: 1px solid rgba(160, 130, 190, 0.15);
+}
+
+/* Top navigation */
+:root[data-theme='light'] .topbar {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-bottom: 1px solid rgba(160, 130, 190, 0.14);
+  backdrop-filter: blur(18px);
+}
+
+/* Main panels and cards */
+:root[data-theme='light'] .panel,
+:root[data-theme='light'] .settings-card,
+:root[data-theme='light'] .chat-card,
+:root[data-theme='light'] .detection-panel,
+:root[data-theme='light'] .metric-card,
+:root[data-theme='light'] .overview-panel,
+:root[data-theme='light'] .history-panel {
+  background: rgba(255, 255, 255, 0.82);
+  border-color: rgba(160, 130, 190, 0.18);
+  box-shadow: 0 12px 35px rgba(100, 75, 130, 0.07);
+}
+
+/* Detection workspace */
+:root[data-theme='light'] .detection-header h1,
+:root[data-theme='light'] .panel-heading h2,
+:root[data-theme='light'] .detection-dropzone strong,
+:root[data-theme='light'] .detection-conclusion strong {
+  color: #302344;
+}
+
+:root[data-theme='light'] .detection-platform,
+:root[data-theme='light'] .detection-score span,
+:root[data-theme='light'] .detection-honesty {
+  color: #766982;
+}
+
+/* Upload area */
+:root[data-theme='light'] .detection-dropzone {
+  background: rgba(245, 237, 255, 0.55);
+  border-color: rgba(170, 130, 210, 0.5);
+}
+
+/* Chat area */
+:root[data-theme='light'] .message-content {
+  background: rgba(245, 237, 255, 0.65);
+}
+
+:root[data-theme='light'] .message-content p,
+:root[data-theme='light'] .chat-topline strong,
+:root[data-theme='light'] .settings-section-head h2 {
+  color: #40334f;
+}
+
+/* Input areas */
+:root[data-theme='light'] .chat-composer,
+:root[data-theme='light'] .segmented,
+:root[data-theme='light'] .connection-status {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+/* Buttons */
+:root[data-theme='light'] .prompt-list button {
+  color: #655276;
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(170, 130, 210, 0.22);
+}
+
+/* Keep the pastel appearance clean */
+:root[data-theme='light'] body::after {
+  opacity: 0.04;
+}
+
+/* Preserve dark theme unchanged */
+
+/* ==========================================
+   A.U.D.I.O — FINAL PASTEL LIGHT THEME
+   Dark mode remains unchanged.
+   ========================================== */
+
+:root[data-theme="light"] {
+  color-scheme: light !important;
+  --ink: #fff5f8 !important;
+  --navy: #ffffff !important;
+  --navy2: #f5edff !important;
+  --panel: rgba(255,255,255,.88) !important;
+  --panel-solid: #ffffff !important;
+  --line: rgba(155,120,180,.20) !important;
+  --line-bright: rgba(155,120,180,.35) !important;
+  --text: #382c48 !important;
+  --muted: #756780 !important;
+  --faint: #9688a3 !important;
+  --shadow: 0 12px 35px rgba(100,75,130,.09) !important;
+  background: #fff5f8 !important;
+}
+
+:root[data-theme="light"] html,
+:root[data-theme="light"] body {
+  background: linear-gradient(135deg,#fff1f5 0%,#f5edff 48%,#eaf6ff 100%) !important;
+  color: #382c48 !important;
+}
+
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse at 15% 20%,rgba(255,182,205,.42),transparent 40%),
+    radial-gradient(ellipse at 85% 20%,rgba(196,181,253,.40),transparent 40%),
+    radial-gradient(ellipse at 55% 90%,rgba(186,230,253,.42),transparent 42%) !important;
+  filter: blur(30px) !important;
+  opacity: 1 !important;
+}
+
+:root[data-theme="light"] .sidebar,
+:root[data-theme="light"] .topbar {
+  background: rgba(255,255,255,.90) !important;
+  border-color: rgba(155,120,180,.18) !important;
+  backdrop-filter: blur(18px) !important;
+}
+
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .settings-card,
+:root[data-theme="light"] .chat-card,
+:root[data-theme="light"] .detection-panel,
+:root[data-theme="light"] .metric-card,
+:root[data-theme="light"] .overview-panel,
+:root[data-theme="light"] .history-panel,
+:root[data-theme="light"] .connection-card,
+:root[data-theme="light"] .about-card {
+  background: rgba(255,255,255,.88) !important;
+  border-color: rgba(155,120,180,.20) !important;
+  box-shadow: 0 12px 35px rgba(100,75,130,.08) !important;
+  color: #382c48 !important;
+}
+
+:root[data-theme="light"] .hero-panel {
+  background: linear-gradient(115deg,#ffeaf1,#f0eaff,#e5f5ff) !important;
+}
+
+:root[data-theme="light"] h1,
+:root[data-theme="light"] h2,
+:root[data-theme="light"] h3,
+:root[data-theme="light"] h4,
+:root[data-theme="light"] strong,
+:root[data-theme="light"] .section-title,
+:root[data-theme="light"] .metric-value,
+:root[data-theme="light"] .engine-value {
+  color: #382c48 !important;
+}
+
+:root[data-theme="light"] p,
+:root[data-theme="light"] small,
+:root[data-theme="light"] label,
+:root[data-theme="light"] .muted {
+  color: #756780 !important;
+}
+
+:root[data-theme="light"] input,
+:root[data-theme="light"] textarea,
+:root[data-theme="light"] select,
+:root[data-theme="light"] .chat-composer,
+:root[data-theme="light"] .segmented {
+  background: rgba(255,255,255,.95) !important;
+  color: #382c48 !important;
+  border-color: rgba(155,120,180,.25) !important;
+}
+
+:root[data-theme="light"] button {
+  border-color: rgba(155,120,180,.22);
+}
+
+:root[data-theme="light"] .message-content,
+:root[data-theme="light"] .detection-dropzone {
+  background: rgba(245,237,255,.78) !important;
+  border-color: rgba(170,130,210,.35) !important;
+}
+
+:root[data-theme="light"] body::after {
+  opacity: .03 !important;
+}
+
